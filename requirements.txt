@@ -3,3 +3,4 @@ pymongo
 pandas
 openpyxl
 bcrypt
+bcrypt
