@@ -31,9 +31,11 @@ unit_test:
     - echo "Running basic checks..."
     - test -f app.py && echo "app.py found"
     - test -f db.py && echo "db.py found"
-    - test -f parser.py && echo "parser.py found"
+    - test -f log_parser.py && echo "log_parser.py found"
+    - test -f config.py && echo "config.py found"
+    - test -f anomalies.py && echo "anomalies.py found"
     - test -f auth.py && echo "auth.py found"
-    - python3 -m py_compile app.py db.py parser.py auth.py
+    - python3 -m py_compile app.py db.py log_parser.py config.py anomalies.py auth.py
     - echo "All key files present and syntax is valid."
 
 # ---------------------------------------------------
