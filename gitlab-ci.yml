@@ -1,0 +1,66 @@
+
+stages:
+  - build
+  - test
+  - sonarqube
+  - publish
+
+variables:
+  IMAGE_NAME: log-analysis
+  IMAGE_TAG: latest
+  NEXUS_REPO: localhost:8082
+
+# ---------------------------------------------------
+# 1. BUILD: package the app into a Docker image
+# ---------------------------------------------------
+build_image:
+  stage: build
+  tags:
+    - docker
+  script:
+    - echo "Building Docker image..."
+    - docker build -t $IMAGE_NAME:$IMAGE_TAG .
+
+# ---------------------------------------------------
+# 2. TEST: basic check that key project files exist
+#    (simple sanity test, not a full test suite)
+# ---------------------------------------------------
+unit_test:
+  stage: test
+  tags:
+    - docker
+  script:
+    - echo "Running basic checks..."
+    - test -f app.py && echo "app.py found"
+    - test -f db.py && echo "db.py found"
+    - test -f log_parser.py && echo "log_parser.py found"
+    - test -f config.py && echo "config.py found"
+    - test -f anomalies.py && echo "anomalies.py found"
+    - test -f auth.py && echo "auth.py found"
+    - python3 -m py_compile app.py db.py log_parser.py config.py anomalies.py auth.py
+    - echo "All key files present and syntax is valid."
+
+# ---------------------------------------------------
+# 3. PUBLISH: tag and push the Docker image to Nexus
+# ---------------------------------------------------
+publish_to_nexus:
+  stage: publish
+  tags:
+    - docker
+  script:
+    - echo "Logging in to Nexus..."
+    - echo "$NEXUS_PASSWORD" | docker login $NEXUS_REPO -u "$NEXUS_USERNAME" --password-stdin
+    - echo "Tagging image for Nexus..."
+    - docker tag $IMAGE_NAME:$IMAGE_TAG $NEXUS_REPO/$IMAGE_NAME:$IMAGE_TAG
+    - echo "Pushing image to Nexus..."
+    - docker push $NEXUS_REPO/$IMAGE_NAME:$IMAGE_TAG
+    - echo "Image published successfully to Nexus."
+  only:
+    - main
+sonarqube_scan:
+  stage: sonarqube
+  script:
+    - echo "Running SonarQube analysis..."
+    - '& "C:\Users\Kirti Sharma\Downloads\sonar-scanner-5.0.1.3006\sonar-scanner-5.0.1.3006-windows\bin\sonar-scanner.bat"'
+  variables:
+    SONAR_TOKEN: $SONAR_TOKEN
