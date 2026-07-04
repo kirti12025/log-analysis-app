@@ -1,6 +1,7 @@
 stages:
   - build
   - test
+  - sonarqube
   - publish
 
 variables:
@@ -55,3 +56,16 @@ publish_to_nexus:
     - echo "Image published successfully to Nexus."
   only:
     - main
+
+# ---------------------------------------------------
+# 4. SONARQUBE: static code analysis
+# ---------------------------------------------------
+sonarqube_scan:
+  stage: sonarqube
+  tags:
+    - docker
+  script:
+    - echo "Running SonarQube analysis..."
+    - cmd.exe /c "set SONAR_TOKEN=%SONAR_TOKEN% && C:\Users\Kirti Sharma\Downloads\sonar-scanner-5.0.1.3006\sonar-scanner-5.0.1.3006-windows\bin\sonar-scanner.bat"
+  allow_failure: true
+
