@@ -66,6 +66,6 @@ sonarqube_scan:
     - docker
   script:
     - echo "Running SonarQube analysis..."
-    - echo "Token length is: ${#SONAR_TOKEN}"
+    - 'echo "Token length is: ${#SONAR_TOKEN}"'
     - /opt/sonar-scanner/bin/sonar-scanner -Dsonar.projectKey=log-analysis-app -Dsonar.sources=. -Dsonar.host.url=http://localhost:9000 -Dsonar.token=$SONAR_TOKEN
   allow_failure: true
