@@ -66,6 +66,5 @@ sonarqube_scan:
     - docker
   script:
     - echo "Running SonarQube analysis..."
-    - /mnt/c/Windows/System32/cmd.exe /c "set SONAR_TOKEN=%SONAR_TOKEN% && C:\Users\Kirti Sharma\Downloads\sonar-scanner-5.0.1.3006\sonar-scanner-5.0.1.3006-windows\bin\sonar-scanner.bat"
+    - /opt/sonar-scanner/bin/sonar-scanner -Dsonar.projectKey=log-analysis-app -Dsonar.sources=. -Dsonar.host.url=http://localhost:9000 -Dsonar.token=$SONAR_TOKEN
   allow_failure: true
-
